@@ -1,0 +1,698 @@
+{
+ "decks": {
+  "fund": "Fundamentos de SQL",
+  "ddl": "CREATE, ALTER e restrições",
+  "dml": "INSERT, UPDATE, DELETE",
+  "sel": "SELECT e JOIN",
+  "agg": "Agregação e subconsultas",
+  "prog": "Funções e triggers",
+  "conc": "Views, transações, segurança e índices",
+  "oo": "Objeto-relacional (SQL-3)"
+ },
+ "cards": [
+  {
+   "deck": "fund",
+   "front": "Quais são os 4 grupos de comandos SQL e um exemplo de cada?",
+   "back": "**DDL** (estrutura): `CREATE`, `ALTER`, `DROP`.\n**DML** (dados): `INSERT`, `UPDATE`, `DELETE`, `SELECT`.\n**DCL** (permissões): `GRANT`, `REVOKE`.\n**TCL** (transações): `COMMIT`, `ROLLBACK`, `SAVEPOINT`.",
+   "id": 1
+  },
+  {
+   "deck": "fund",
+   "front": "DELETE sem WHERE faz o quê? DELETE é DDL ou DML?",
+   "back": "Apaga **todas** as linhas da tabela (a tabela continua existindo). É **DML**. `DROP TABLE` é que remove a tabela (DDL).",
+   "id": 2
+  },
+  {
+   "deck": "fund",
+   "front": "Qual a diferença entre `varchar(n)` e `char(n)`?",
+   "back": "`char(n)` tem tamanho fixo (completa com espaços). `varchar(n)` guarda até n caracteres, sem completar. CPF de 11 dígitos costuma ser `char(11)`; nomes, `varchar`.",
+   "id": 3
+  },
+  {
+   "deck": "fund",
+   "front": "O que significa `numeric(10,2)`?",
+   "back": "Número decimal exato com 10 dígitos no total, 2 deles depois da vírgula (ex.: 12345678.90). Ideal para dinheiro.",
+   "id": 4
+  },
+  {
+   "deck": "fund",
+   "front": "O que é `serial` no PostgreSQL?",
+   "back": "Coluna inteira que se auto-incrementa (cria uma sequência por trás). `id serial PRIMARY KEY` gera 1, 2, 3... sozinho no INSERT.",
+   "id": 5
+  },
+  {
+   "deck": "fund",
+   "front": "Como testar se um valor é nulo? Por que `= NULL` não funciona?",
+   "back": "Use `IS NULL` / `IS NOT NULL`. NULL significa \"desconhecido\"; comparar com `=` resulta em desconhecido (nunca verdadeiro), então a linha nunca passa no WHERE.",
+   "id": 6
+  },
+  {
+   "deck": "fund",
+   "front": "Ordem lógica de execução de um SELECT",
+   "back": "`FROM/JOIN` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY` → `LIMIT`.\nPor isso o WHERE não enxerga agregações e o ORDER BY pode usar alias do SELECT.",
+   "id": 7
+  },
+  {
+   "deck": "fund",
+   "front": "Para que serve o DISTINCT?",
+   "back": "Elimina linhas repetidas do resultado. O SELECT, por padrão, **não** elimina duplicatas.",
+   "id": 8
+  },
+  {
+   "deck": "fund",
+   "front": "O que significa `LIKE 'M%'` e `LIKE '_a%'`?",
+   "back": "`%` = qualquer sequência de caracteres; `_` = exatamente um caractere. `'M%'`: começa com M. `'_a%'`: segunda letra é a.",
+   "id": 9
+  },
+  {
+   "deck": "fund",
+   "front": "Precedência entre AND e OR",
+   "back": "`AND` vence `OR`. `a OR b AND c` = `a OR (b AND c)`. Use parênteses para deixar a intenção clara.",
+   "id": 10
+  },
+  {
+   "deck": "fund",
+   "front": "`BETWEEN 10 AND 20` inclui os extremos?",
+   "back": "Sim, inclui 10 e 20 (equivale a `>= 10 AND <= 20`).",
+   "id": 11
+  },
+  {
+   "deck": "ddl",
+   "front": "Molde de CREATE TABLE com PK, NOT NULL, UNIQUE, DEFAULT, CHECK",
+   "back": "```sql\nCREATE TABLE t (\n  id     serial PRIMARY KEY,\n  nome   varchar(50) NOT NULL,\n  email  varchar(80) UNIQUE,\n  status char(1) DEFAULT 'A',\n  preco  numeric(10,2) CHECK (preco >= 0)\n);\n```",
+   "id": 12
+  },
+  {
+   "deck": "ddl",
+   "front": "Como declarar uma chave primária composta?",
+   "back": "Como restrição de tabela, no fim:\n```sql\nCREATE TABLE cursa (\n  matricula int, codigo int, nota numeric,\n  PRIMARY KEY (matricula, codigo)\n);\n```",
+   "id": 13
+  },
+  {
+   "deck": "ddl",
+   "front": "Como declarar uma chave estrangeira (duas formas)?",
+   "back": "Na coluna: `id_pai integer REFERENCES pai(id)`.\nNa tabela: `CONSTRAINT fk_nome FOREIGN KEY (id_pai) REFERENCES pai(id)`. Nomear a restrição facilita removê-la depois.",
+   "id": 14
+  },
+  {
+   "deck": "ddl",
+   "front": "Ações da FK ao apagar/atualizar o pai",
+   "back": "`NO ACTION` (padrão): recusa se houver filhos.\n`RESTRICT`: recusa, sem adiar a checagem.\n`CASCADE`: propaga (apaga/atualiza os filhos).\n`SET NULL`: coloca NULL nos filhos.\n`SET DEFAULT`: coloca o valor padrão nos filhos.",
+   "id": 15
+  },
+  {
+   "deck": "ddl",
+   "front": "Sintaxe: `ON DELETE` e `ON UPDATE` na FK",
+   "back": "```sql\nFOREIGN KEY (cpf_cliente) REFERENCES cliente(cpf)\n  ON DELETE CASCADE ON UPDATE CASCADE\n```",
+   "id": 16
+  },
+  {
+   "deck": "ddl",
+   "front": "Mapeamento ER → relacional: relacionamento 1:N",
+   "back": "A chave primária do lado **1** vira chave estrangeira na tabela do lado **N**.",
+   "id": 17
+  },
+  {
+   "deck": "ddl",
+   "front": "Mapeamento ER → relacional: relacionamento N:N",
+   "back": "Cria-se uma **tabela nova** cuja chave primária é composta pelas chaves das duas entidades (cada uma também é FK), mais os atributos do relacionamento.",
+   "id": 18
+  },
+  {
+   "deck": "ddl",
+   "front": "ALTER TABLE: adicionar, remover e renomear coluna",
+   "back": "```sql\nALTER TABLE t ADD COLUMN obs text;\nALTER TABLE t DROP COLUMN obs;\nALTER TABLE t RENAME COLUMN obs TO nota;\n```",
+   "id": 19
+  },
+  {
+   "deck": "ddl",
+   "front": "ALTER TABLE: mudar tipo, default e NOT NULL",
+   "back": "```sql\nALTER TABLE t ALTER COLUMN nome TYPE varchar(100);\nALTER TABLE t ALTER COLUMN status SET DEFAULT 'A';\nALTER TABLE t ALTER COLUMN nome SET NOT NULL;\nALTER TABLE t ALTER COLUMN nome DROP NOT NULL;\n```",
+   "id": 20
+  },
+  {
+   "deck": "ddl",
+   "front": "ALTER TABLE: adicionar restrições (UNIQUE, FK, CHECK, PK)",
+   "back": "```sql\nALTER TABLE t ADD CONSTRAINT uq_email UNIQUE (email);\nALTER TABLE t ADD CONSTRAINT fk_pai FOREIGN KEY (id_pai) REFERENCES pai(id);\nALTER TABLE t ADD CONSTRAINT ck_preco CHECK (preco > 0);\nALTER TABLE t ADD CONSTRAINT pk_t PRIMARY KEY (id);\n```",
+   "id": 21
+  },
+  {
+   "deck": "ddl",
+   "front": "Como remover uma restrição?",
+   "back": "`ALTER TABLE t DROP CONSTRAINT nome_da_restricao;` — por isso vale a pena nomear as restrições ao criar.",
+   "id": 22
+  },
+  {
+   "deck": "ddl",
+   "front": "O que faz `ADD CONSTRAINT ... CHECK (...) NOT VALID` e depois `VALIDATE CONSTRAINT`?",
+   "back": "`NOT VALID` cria a restrição valendo só para as linhas **novas**, sem conferir as antigas. `VALIDATE CONSTRAINT nome` confere as linhas já existentes depois.",
+   "id": 23
+  },
+  {
+   "deck": "ddl",
+   "front": "Adicionar CHECK a uma tabela cujas linhas já violam a regra: o que acontece?",
+   "back": "O comando é **recusado** (`check constraint ... is violated by some row`). É preciso corrigir os dados antes, ou usar `NOT VALID`.",
+   "id": 24
+  },
+  {
+   "deck": "ddl",
+   "front": "`DROP TABLE t` falha quando há FK apontando para t. Como resolver?",
+   "back": "Apagar as tabelas filhas antes, ou usar `DROP TABLE t CASCADE` (que remove também as restrições dependentes).",
+   "id": 25
+  },
+  {
+   "deck": "ddl",
+   "front": "Como o professor mostra desabilitar restrições (slides) e qual o equivalente real no PostgreSQL?",
+   "back": "Slides: `ALTER TABLE t NOCHECK CONSTRAINT ...` (SQL Server), `DISABLE CONSTRAINT ... CASCADE` (Oracle), `SET FOREIGN_KEY_CHECKS=0` (MySQL). No PostgreSQL: `ALTER TABLE t DISABLE TRIGGER ALL;` (NOCHECK dá erro de sintaxe).",
+   "id": 26
+  },
+  {
+   "deck": "ddl",
+   "front": "Qual a diferença entre PRIMARY KEY e UNIQUE?",
+   "back": "Ambos impedem repetição. PK não aceita NULL e só há uma por tabela; UNIQUE pode aceitar NULL e pode haver várias por tabela.",
+   "id": 27
+  },
+  {
+   "deck": "dml",
+   "front": "INSERT: duas formas de escrever",
+   "back": "```sql\nINSERT INTO t VALUES (1, 'Ana', 10);            -- todas as colunas, na ordem\nINSERT INTO t (nome, preco) VALUES ('Ana', 10); -- colunas nomeadas (o resto usa DEFAULT/NULL)\n```",
+   "id": 28
+  },
+  {
+   "deck": "dml",
+   "front": "Como inserir várias linhas de uma vez?",
+   "back": "```sql\nINSERT INTO t (nome, preco) VALUES ('A', 10), ('B', 20), ('C', 30);\n```",
+   "id": 29
+  },
+  {
+   "deck": "dml",
+   "front": "INSERT ... SELECT: para que serve?",
+   "back": "Insere o resultado de uma consulta em outra tabela:\n```sql\nINSERT INTO produto_caro (numero, nome)\n  SELECT numero, nome_comercial FROM produto WHERE preco_unitario > 30;\n```",
+   "id": 30
+  },
+  {
+   "deck": "dml",
+   "front": "Por que um INSERT em tabela filha pode falhar mesmo com os dados \"certos\"?",
+   "back": "Porque a chave estrangeira exige que o pai **já exista**. Ordem correta: primeiro as tabelas pai (fabricante), depois as filhas (produto).",
+   "id": 31
+  },
+  {
+   "deck": "dml",
+   "front": "UPDATE: sintaxe e o perigo de esquecer o WHERE",
+   "back": "```sql\nUPDATE t SET preco = preco * 1.1, status = 'I' WHERE id = 3;\n```\nSem `WHERE`, **todas** as linhas são alteradas.",
+   "id": 32
+  },
+  {
+   "deck": "dml",
+   "front": "DELETE: sintaxe e o que impede a exclusão",
+   "back": "`DELETE FROM t WHERE id = 3;`\nSe houver linhas filhas referenciando (FK `NO ACTION`), o banco recusa. Apague os filhos antes ou use `ON DELETE CASCADE`.",
+   "id": 33
+  },
+  {
+   "deck": "dml",
+   "front": "Para que serve `RETURNING`?",
+   "back": "Devolve as linhas afetadas por INSERT/UPDATE/DELETE: `UPDATE produto SET preco_unitario = 10 WHERE numero='000001' RETURNING *;`",
+   "id": 34
+  },
+  {
+   "deck": "dml",
+   "front": "Um INSERT viola o CHECK ou o NOT NULL. O que acontece com a linha?",
+   "back": "O comando inteiro é rejeitado e **nada** é gravado (atomicidade do comando).",
+   "id": 35
+  },
+  {
+   "deck": "dml",
+   "front": "UPDATE com subconsulta: sintaxe",
+   "back": "```sql\nUPDATE produto SET preco_unitario = preco_unitario * 1.1\n WHERE numero IN (SELECT numero FROM perfumaria);\n```",
+   "id": 36
+  },
+  {
+   "deck": "dml",
+   "front": "Como escrever a data em um INSERT?",
+   "back": "Como texto no formato ISO, entre aspas: `'2013-03-10'` (ano-mês-dia).",
+   "id": 37
+  },
+  {
+   "deck": "sel",
+   "front": "Tipos de JOIN: o que cada um mantém?",
+   "back": "`INNER`: só quem casa nos dois lados.\n`LEFT`: tudo da esquerda + o que casa (sem par → NULL).\n`RIGHT`: tudo da direita + o que casa.\n`FULL`: tudo dos dois lados.",
+   "id": 38
+  },
+  {
+   "deck": "sel",
+   "front": "JOIN implícito versus explícito",
+   "back": "Implícito: `FROM a, b WHERE a.id = b.id_a`.\nExplícito: `FROM a INNER JOIN b ON a.id = b.id_a`. O explícito separa a condição de junção (ON) dos filtros (WHERE).",
+   "id": 39
+  },
+  {
+   "deck": "sel",
+   "front": "Esqueci a condição de junção (`FROM a, b` sem WHERE). Resultado?",
+   "back": "Produto cartesiano: cada linha de `a` combinada com cada linha de `b` (n × m linhas).",
+   "id": 40
+  },
+  {
+   "deck": "sel",
+   "front": "Como listar quem **não** tem relação (ex.: fabricantes sem produto) com JOIN?",
+   "back": "```sql\nSELECT f.nome FROM fabricante f\n  LEFT JOIN produto p ON p.cgc = f.cgc\n WHERE p.cgc IS NULL;\n```",
+   "id": 41
+  },
+  {
+   "deck": "sel",
+   "front": "Armadilha do LEFT JOIN: filtro no ON ou no WHERE?",
+   "back": "Filtro sobre a tabela da **direita** no `WHERE` descarta as linhas com NULL e vira, na prática, um INNER JOIN. Para manter a linha sem par, coloque a condição no `ON`.",
+   "id": 42
+  },
+  {
+   "deck": "sel",
+   "front": "JOIN de três tabelas: vendas de perfumes com nome do cliente e do produto",
+   "back": "```sql\nSELECT v.nome_cliente, p.nome_comercial, pv.quantidade\n  FROM venda v\n  JOIN perfumaria_venda pv ON pv.numero_nota = v.numero_nota\n  JOIN produto p ON p.numero = pv.numero_perfume;\n```",
+   "id": 43
+  },
+  {
+   "deck": "sel",
+   "front": "Como ligar tabelas quando a chave é composta (crm, numero)?",
+   "back": "Com duas condições ligadas por AND:\n`ON r.crm = m.crm AND r.numero = m.numero_receita`",
+   "id": 44
+  },
+  {
+   "deck": "sel",
+   "front": "Para que serve o alias de tabela (`produto p`)?",
+   "back": "Abrevia o nome e é **obrigatório** em auto-junção (a mesma tabela duas vezes) e quando há colunas com o mesmo nome em tabelas diferentes (`p.cgc`, `f.cgc`).",
+   "id": 45
+  },
+  {
+   "deck": "sel",
+   "front": "ORDER BY: padrão e ordem de desempate",
+   "back": "Padrão é `ASC`. `ORDER BY idade DESC, nome ASC` ordena por idade decrescente e desempata pelo nome.",
+   "id": 46
+  },
+  {
+   "deck": "sel",
+   "front": "Como o CASE funciona?",
+   "back": "```sql\nSELECT nome, CASE WHEN preco > 50 THEN 'caro' ELSE 'barato' END AS faixa FROM produto;\n```",
+   "id": 47
+  },
+  {
+   "deck": "sel",
+   "front": "O que `COALESCE(x, 0)` faz?",
+   "back": "Devolve o primeiro argumento que não é nulo: troca NULL por 0.",
+   "id": 48
+  },
+  {
+   "deck": "sel",
+   "front": "Diferença entre `<>` e `!=`?",
+   "back": "Nenhuma no PostgreSQL: ambos significam \"diferente\". O padrão SQL é `<>`.",
+   "id": 49
+  },
+  {
+   "deck": "agg",
+   "front": "Funções de agregação",
+   "back": "`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`. Resumem várias linhas em um valor (ignoram NULL, exceto `COUNT(*)`).",
+   "id": 50
+  },
+  {
+   "deck": "agg",
+   "front": "Diferença entre `COUNT(*)`, `COUNT(col)` e `COUNT(DISTINCT col)`",
+   "back": "`COUNT(*)` conta linhas. `COUNT(col)` conta valores **não nulos**. `COUNT(DISTINCT col)` conta valores diferentes não nulos.",
+   "id": 51
+  },
+  {
+   "deck": "agg",
+   "front": "Regra do GROUP BY",
+   "back": "Toda coluna do SELECT que **não** está dentro de uma agregação precisa aparecer no GROUP BY (senão: `column must appear in the GROUP BY clause`).",
+   "id": 52
+  },
+  {
+   "deck": "agg",
+   "front": "WHERE versus HAVING",
+   "back": "`WHERE` filtra **linhas** antes de agrupar (não aceita agregação). `HAVING` filtra **grupos** depois de agrupar (aceita `COUNT`, `SUM`...).",
+   "id": 53
+  },
+  {
+   "deck": "agg",
+   "front": "Como contar produtos por fabricante incluindo quem tem zero?",
+   "back": "`LEFT JOIN` + `COUNT(p.numero)`:\n```sql\nSELECT f.nome, COUNT(p.numero) FROM fabricante f\n  LEFT JOIN produto p ON p.cgc = f.cgc GROUP BY f.nome;\n```\n`COUNT(*)` daria 1 para quem tem zero (conta a linha do LEFT JOIN).",
+   "id": 54
+  },
+  {
+   "deck": "agg",
+   "front": "Subconsulta escalar: produtos com preço acima da média",
+   "back": "```sql\nSELECT nome_comercial FROM produto\n WHERE preco_unitario > (SELECT AVG(preco_unitario) FROM produto);\n```",
+   "id": 55
+  },
+  {
+   "deck": "agg",
+   "front": "IN versus EXISTS",
+   "back": "`IN (subconsulta)`: o valor está no conjunto retornado.\n`EXISTS (subconsulta)`: a subconsulta devolve pelo menos uma linha (normalmente correlacionada). `NOT EXISTS` é o oposto.",
+   "id": 56
+  },
+  {
+   "deck": "agg",
+   "front": "Armadilha do NOT IN com NULL",
+   "back": "Se a lista do `NOT IN` contiver NULL, o resultado é desconhecido para todas as linhas e **nada** é retornado. Prefira `NOT EXISTS`.",
+   "id": 57
+  },
+  {
+   "deck": "agg",
+   "front": "O que é uma subconsulta correlacionada?",
+   "back": "Subconsulta que referencia uma coluna da consulta externa, sendo reavaliada para cada linha dela.",
+   "id": 58
+  },
+  {
+   "deck": "agg",
+   "front": "Produtos nunca vendidos (padrão \"não existe\")",
+   "back": "```sql\nSELECT p.nome_comercial FROM produto p\n WHERE NOT EXISTS (SELECT 1 FROM perfumaria_venda pv\n                    WHERE pv.numero_perfume = p.numero);\n```",
+   "id": 59
+  },
+  {
+   "deck": "agg",
+   "front": "Divisão relacional (\"todos os...\"): duas formas",
+   "back": "1) `NOT EXISTS` duplo: não existe item para o qual não exista ligação.\n2) Contagem: `GROUP BY x HAVING COUNT(DISTINCT y) = (SELECT COUNT(*) FROM tabela_y)`.",
+   "id": 60
+  },
+  {
+   "deck": "agg",
+   "front": "UNION, INTERSECT, EXCEPT",
+   "back": "`UNION` junta resultados (sem repetir; `UNION ALL` repete). `INTERSECT`: só o que está nos dois. `EXCEPT`: o que está no primeiro e não no segundo.",
+   "id": 61
+  },
+  {
+   "deck": "agg",
+   "front": "Como obter o produto mais caro sem usar LIMIT?",
+   "back": "`SELECT * FROM produto WHERE preco_unitario = (SELECT MAX(preco_unitario) FROM produto);`",
+   "id": 62
+  },
+  {
+   "deck": "agg",
+   "front": "`ROUND(AVG(x), 2)` faz o quê?",
+   "back": "Calcula a média e arredonda para 2 casas decimais.",
+   "id": 63
+  },
+  {
+   "deck": "prog",
+   "front": "No PostgreSQL, qual a diferença entre função e stored procedure?",
+   "back": "Na prática \"tudo é função\" (`CREATE FUNCTION`). Triggers só executam funções. (A partir do PG 11 existe também `CREATE PROCEDURE`, chamada com `CALL`.)",
+   "id": 64
+  },
+  {
+   "deck": "prog",
+   "front": "Molde de função em PL/pgSQL",
+   "back": "```sql\nCREATE OR REPLACE FUNCTION nome(p1 tipo, p2 tipo) RETURNS tipo AS $$\nDECLARE\n  v integer;\nBEGIN\n  SELECT col INTO v FROM t WHERE id = p1;\n  RETURN v;\nEND;\n$$ LANGUAGE plpgsql;\n```",
+   "id": 65
+  },
+  {
+   "deck": "prog",
+   "front": "Função em SQL puro: como acessar os parâmetros?",
+   "back": "Por posição: `$1`, `$2`.\n```sql\ncreate function soma(integer, integer) returns integer as\n'select $1 + $2;' language sql;\n```",
+   "id": 66
+  },
+  {
+   "deck": "prog",
+   "front": "Formas de RETURNS",
+   "back": "`void` (nada) · `tipo` (um valor) · `setof tabela` (várias linhas de uma tabela) · `TABLE(col tipo, ...)` (tabela não nomeada) · `trigger` (função de trigger).",
+   "id": 67
+  },
+  {
+   "deck": "prog",
+   "front": "Níveis do RAISE e qual interrompe a execução",
+   "back": "`DEBUG, LOG, INFO, NOTICE, WARNING, EXCEPTION`. Só `EXCEPTION` aborta e desfaz a transação. Ex.: `RAISE EXCEPTION 'Estoque baixo: %', pNumero;` (o `%` é substituído pelo valor).",
+   "id": 68
+  },
+  {
+   "deck": "prog",
+   "front": "Como guardar o resultado de um SELECT numa variável?",
+   "back": "`SELECT quantidade INTO var_qtd FROM produto WHERE numero = pNumero;` (variável declarada antes, em `DECLARE`).",
+   "id": 69
+  },
+  {
+   "deck": "prog",
+   "front": "Estrutura de IF e de laço em PL/pgSQL",
+   "back": "```sql\nFOR r IN SELECT * FROM t LOOP\n  IF (cond) THEN ...\n  ELSIF (cond) THEN ...   -- ELSIF, não ELSEIF\n  ELSE ...\n  END IF;\nEND LOOP;\n```",
+   "id": 70
+  },
+  {
+   "deck": "prog",
+   "front": "Para que servem `$$ ... $$`?",
+   "back": "Delimitam o corpo da função no lugar de aspas simples, permitindo usar aspas simples dentro do código.",
+   "id": 71
+  },
+  {
+   "deck": "prog",
+   "front": "O que é uma trigger (evento-condição-ação)?",
+   "back": "Regra executada automaticamente pelo banco: **evento** (INSERT/UPDATE/DELETE) dispara, a **condição** (`WHEN`) é testada e a **ação** (função) é executada.",
+   "id": 72
+  },
+  {
+   "deck": "prog",
+   "front": "Trigger no PostgreSQL: os dois passos",
+   "back": "1) Criar a função `RETURNS trigger` (sem parâmetros).\n2) `CREATE TRIGGER nome {BEFORE|AFTER} evento ON tabela FOR EACH ROW [WHEN (...)] EXECUTE FUNCTION f();`",
+   "id": 73
+  },
+  {
+   "deck": "prog",
+   "front": "O que são `NEW` e `OLD`? Quando existem?",
+   "back": "`NEW`: linha nova (INSERT, UPDATE). `OLD`: linha antiga (UPDATE, DELETE). `OLD` não existe em INSERT e `NEW` não existe em DELETE.",
+   "id": 74
+  },
+  {
+   "deck": "prog",
+   "front": "Para que serve `TG_OP`?",
+   "back": "Informa a operação que disparou a trigger ('INSERT', 'UPDATE' ou 'DELETE'), permitindo uma só função tratar os três casos.",
+   "id": 75
+  },
+  {
+   "deck": "prog",
+   "front": "BEFORE ou AFTER? Como escolher?",
+   "back": "`BEFORE`: quando vai **alterar os dados da própria linha** (modificar `NEW`) ou **cancelar** a operação. `AFTER`: quando precisa do dado já gravado (id gerado) ou vai mexer em **outras tabelas**.",
+   "id": 76
+  },
+  {
+   "deck": "prog",
+   "front": "O que `RETURN NULL` faz numa trigger BEFORE? E numa AFTER?",
+   "back": "BEFORE FOR EACH ROW: **cancela** a operação para aquela linha. AFTER: o retorno é ignorado (não dá para cancelar).",
+   "id": 77
+  },
+  {
+   "deck": "prog",
+   "front": "Qual valor a função de trigger deve retornar?",
+   "back": "`NEW` em INSERT/UPDATE, `OLD` em DELETE (ou `NULL` para cancelar em BEFORE).",
+   "id": 78
+  },
+  {
+   "deck": "prog",
+   "front": "Por que a trigger que apaga o registro filho (`autoCaros`) no DELETE do pai tem que ser BEFORE?",
+   "back": "Porque a FK impede apagar o pai enquanto houver filhos. Com `BEFORE DELETE` o filho é removido antes e o DELETE do pai passa. Com AFTER, o erro de FK vem antes.",
+   "id": 79
+  },
+  {
+   "deck": "prog",
+   "front": "Sintaxe de `WHEN` na trigger",
+   "back": "`CREATE TRIGGER t AFTER INSERT OR UPDATE ON carro FOR EACH ROW WHEN (NEW.preco > 500000) EXECUTE FUNCTION f();` — só dispara se a condição for verdadeira.",
+   "id": 80
+  },
+  {
+   "deck": "prog",
+   "front": "Como remover uma trigger e uma função?",
+   "back": "`DROP TRIGGER nome ON tabela;` e `DROP FUNCTION nome(tipos);`",
+   "id": 81
+  },
+  {
+   "deck": "conc",
+   "front": "O que é uma view e para que serve?",
+   "back": "Consulta guardada com um nome (tabela virtual); não copia dados. Serve para simplificar consultas e para **segurança** (dar acesso a um recorte da tabela).",
+   "id": 82
+  },
+  {
+   "deck": "conc",
+   "front": "Quando uma view aceita INSERT/UPDATE/DELETE?",
+   "back": "Quando tem **uma só tabela** no FROM e não usa agregação, GROUP BY, HAVING, DISTINCT, LIMIT, UNION/INTERSECT/EXCEPT e não é materializada.",
+   "id": 83
+  },
+  {
+   "deck": "conc",
+   "front": "O que faz `WITH CHECK OPTION` na view?",
+   "back": "Rejeita INSERT/UPDATE feitos pela view que gerariam linhas que a própria view não enxerga (ex.: inserir `campo2 = 6` numa view com `WHERE campo2 = 8`).",
+   "id": 84
+  },
+  {
+   "deck": "conc",
+   "front": "View comum versus materializada",
+   "back": "Comum: executa a consulta a cada uso, sempre atual. Materializada: **guarda o resultado**; só atualiza com `REFRESH MATERIALIZED VIEW nome;`.",
+   "id": 85
+  },
+  {
+   "deck": "conc",
+   "front": "Propriedades ACID",
+   "back": "**A**tomicidade (tudo ou nada) · **C**onsistência (estado válido → estado válido) · **I**solamento (transações simultâneas não interferem) · **D**urabilidade (após COMMIT, não se perde).",
+   "id": 86
+  },
+  {
+   "deck": "conc",
+   "front": "Quem garante cada propriedade ACID?",
+   "back": "Atomicidade e Durabilidade: gerenciador de recuperação (**log/WAL**, UNDO e REDO). Isolamento: controle de concorrência (bloqueios). Consistência: restrições de integridade + lógica do programador.",
+   "id": 87
+  },
+  {
+   "deck": "conc",
+   "front": "Comandos de transação e SAVEPOINT",
+   "back": "`BEGIN` (ou `START TRANSACTION`) · `COMMIT` · `ROLLBACK`.\n`SAVEPOINT sp;` marca um ponto; `ROLLBACK TO sp;` desfaz só até ele.",
+   "id": 88
+  },
+  {
+   "deck": "conc",
+   "front": "Erro no meio de uma transação no PostgreSQL: o que acontece?",
+   "back": "A transação fica abortada; o `COMMIT` seguinte funciona como `ROLLBACK`. Nada do que veio antes é efetivado (atomicidade).",
+   "id": 89
+  },
+  {
+   "deck": "conc",
+   "front": "Anomalia: atualização perdida",
+   "back": "Duas transações leem o mesmo valor, calculam e gravam; a segunda gravação sobrescreve a primeira. Ex.: saldo 1000, depósito 200 e saque 100 → fica 900 em vez de 1100.",
+   "id": 90
+  },
+  {
+   "deck": "conc",
+   "front": "Anomalia: leitura suja (dirty read)",
+   "back": "Ler um dado alterado por outra transação que **ainda não deu COMMIT** (e que pode dar ROLLBACK depois).",
+   "id": 91
+  },
+  {
+   "deck": "conc",
+   "front": "Anomalia: leitura não repetível",
+   "back": "A mesma transação lê a mesma linha duas vezes e obtém **valores diferentes** (outra transação alterou e confirmou entre as leituras).",
+   "id": 92
+  },
+  {
+   "deck": "conc",
+   "front": "Anomalia: leitura fantasma",
+   "back": "A mesma consulta devolve **linhas a mais ou a menos** (outra transação inseriu/removeu linhas que satisfazem o filtro e confirmou).",
+   "id": 93
+  },
+  {
+   "deck": "conc",
+   "front": "Diferença entre leitura não repetível e fantasma",
+   "back": "Não repetível: muda o **valor** de uma linha já lida. Fantasma: **aparecem ou somem linhas** do conjunto.",
+   "id": 94
+  },
+  {
+   "deck": "conc",
+   "front": "Bloqueios compartilhado (S) e exclusivo (X): matriz de compatibilidade",
+   "back": "S com S: compatível. S com X, X com S e X com X: **espera**. Leitura pega S; escrita pega X.",
+   "id": 95
+  },
+  {
+   "deck": "conc",
+   "front": "Como evitar a atualização perdida?",
+   "back": "Bloqueio exclusivo desde a leitura (`SELECT ... FOR UPDATE`) ou fazer o cálculo dentro do UPDATE (`SET saldo = saldo + 200`).",
+   "id": 96
+  },
+  {
+   "deck": "conc",
+   "front": "O que é um escalonamento serializável?",
+   "back": "Uma intercalação de operações de várias transações cujo resultado equivale ao de alguma execução **serial** (uma transação por vez).",
+   "id": 97
+  },
+  {
+   "deck": "conc",
+   "front": "Como criar usuário e dar/retirar permissões?",
+   "back": "```sql\nCREATE USER ana WITH PASSWORD '123';\nGRANT SELECT, UPDATE ON empregado TO ana;\nREVOKE UPDATE ON empregado FROM ana;\n```",
+   "id": 98
+  },
+  {
+   "deck": "conc",
+   "front": "O que `WITH GRANT OPTION` permite?",
+   "back": "Quem recebe o privilégio pode **concedê-lo a outros**. No GRANT comum, só usa.",
+   "id": 99
+  },
+  {
+   "deck": "conc",
+   "front": "GRANT em coluna e para todas as tabelas de um schema",
+   "back": "`GRANT UPDATE (salario) ON funcionario TO carlos;`\n`GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA gestao TO ana;`",
+   "id": 100
+  },
+  {
+   "deck": "conc",
+   "front": "O que é uma role e como usar?",
+   "back": "Grupo de privilégios. `CREATE ROLE leitores; GRANT SELECT ON t TO leitores; GRANT leitores TO ana;` — o usuário herda o que a role pode.",
+   "id": 101
+  },
+  {
+   "deck": "conc",
+   "front": "Por que guardar o hash da senha em vez da senha? E o que é salt?",
+   "back": "Se o banco vazar, a senha original não aparece. Como senhas comuns têm hashes conhecidos, o **salt** (texto aleatório concatenado antes do hash) torna cada hash único. `crypt('senha', gen_salt('bf'))` (pgcrypto).",
+   "id": 102
+  },
+  {
+   "deck": "conc",
+   "front": "Como usar uma view para dar acesso seguro a dados agregados?",
+   "back": "Cria-se a view com o agregado e dá-se `GRANT SELECT` só nela: `CREATE VIEW orc AS SELECT depto, SUM(salario) FROM gastos GROUP BY depto; GRANT SELECT ON orc TO fulano;`",
+   "id": 103
+  },
+  {
+   "deck": "conc",
+   "front": "O que é um índice e por que acelera a busca?",
+   "back": "Estrutura auxiliar (B-tree, hash) que evita varrer a tabela inteira: busca O(log n) em vez de O(n).",
+   "id": 104
+  },
+  {
+   "deck": "conc",
+   "front": "Desvantagens de índices",
+   "back": "Ocupam espaço e deixam INSERT/UPDATE/DELETE mais lentos (todos os índices são atualizados). Evite criar antes da carga inicial.",
+   "id": 105
+  },
+  {
+   "deck": "conc",
+   "front": "Índice primário versus secundário",
+   "back": "Primário: sobre a chave primária (aponta para o registro). Secundário: sobre outra coluna (aponta para todos os registros com aquele valor).",
+   "id": 106
+  },
+  {
+   "deck": "conc",
+   "front": "Quais índices o banco cria sozinho?",
+   "back": "Para `PRIMARY KEY` e `UNIQUE`. Para o resto: `CREATE INDEX idx ON t (coluna);`.",
+   "id": 107
+  },
+  {
+   "deck": "conc",
+   "front": "B-tree versus hash",
+   "back": "B-tree: árvore balanceada com várias chaves por nó, serve para igualdade e intervalos (a mais comum). Hash: função hash leva direto à página do dado, só para igualdade.",
+   "id": 108
+  },
+  {
+   "deck": "oo",
+   "front": "BD orientado a objetos versus objeto-relacional",
+   "back": "BDOO guarda objetos direto (classes, métodos, OID, herança; consulta OQL). BDOR continua relacional e ganha extensões de objetos (UDT, coleções, herança), consultado com SQL-3.",
+   "id": 109
+  },
+  {
+   "deck": "oo",
+   "front": "O que é OID e como difere da chave primária?",
+   "back": "Identificador interno, único e **imutável**, independente dos valores. A PK é um valor de atributo escolhido pelo projetista e pode mudar.",
+   "id": 110
+  },
+  {
+   "deck": "oo",
+   "front": "Cite recursos que o SQL-3 (SQL:1999) acrescentou",
+   "back": "Tipos definidos pelo usuário (UDT), tipos compostos, coleções (arrays), referências, herança de tipos/tabelas, métodos, triggers, consultas recursivas, LOB.",
+   "id": 111
+  },
+  {
+   "deck": "oo",
+   "front": "Conceitos de orientação a objetos",
+   "back": "Identidade (OID), encapsulamento, herança, polimorfismo e objetos complexos.",
+   "id": 112
+  },
+  {
+   "deck": "oo",
+   "front": "Exemplo de tipo composto e herança de tabela no PostgreSQL",
+   "back": "```sql\nCREATE TYPE endereco AS (rua varchar(50), cidade varchar(30));\nCREATE TABLE pessoa (cpf char(11), end_res endereco, telefones text[]);\nCREATE TABLE aluno (matricula varchar(10)) INHERITS (pessoa);\n```\n`SELECT * FROM ONLY pessoa` exclui as linhas das filhas.",
+   "id": 113
+  },
+  {
+   "deck": "oo",
+   "front": "Por que o relacional \"puro\" sofre com objetos complexos?",
+   "back": "Atributos atômicos, sem comportamento nem herança: um objeto complexo é quebrado em várias tabelas e remontado com joins (\"descasamento de impedância\").",
+   "id": 114
+  }
+ ]
+}

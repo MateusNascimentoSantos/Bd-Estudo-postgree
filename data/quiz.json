@@ -1,0 +1,548 @@
+[
+ {
+  "deck": "fund",
+  "q": "`ALTER TABLE`, `DELETE`, `GRANT` e `ROLLBACK` pertencem, respectivamente, a:",
+  "opts": [
+   "DDL, DML, DCL, TCL",
+   "DML, DDL, TCL, DCL",
+   "DDL, DDL, DCL, TCL",
+   "DML, DML, DCL, DDL"
+  ],
+  "ans": 0,
+  "why": "ALTER é DDL (estrutura); DELETE é DML (dados); GRANT é DCL (permissões); ROLLBACK é TCL (transações).",
+  "id": 1
+ },
+ {
+  "deck": "fund",
+  "q": "Qual consulta devolve os empregados SEM habilitação?",
+  "opts": [
+   "WHERE habilitacao = NULL",
+   "WHERE habilitacao IS NULL",
+   "WHERE habilitacao = ''",
+   "WHERE NOT habilitacao"
+  ],
+  "ans": 1,
+  "why": "Nulo só se testa com IS NULL. `= NULL` nunca é verdadeiro.",
+  "id": 2
+ },
+ {
+  "deck": "fund",
+  "q": "Em um SELECT, qual cláusula é avaliada ANTES das demais?",
+  "opts": [
+   "SELECT",
+   "WHERE",
+   "FROM",
+   "ORDER BY"
+  ],
+  "ans": 2,
+  "why": "Ordem lógica: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY.",
+  "id": 3
+ },
+ {
+  "deck": "fund",
+  "q": "`WHERE sexo = 'M' OR nome LIKE 'J%' AND idade > 40` equivale a:",
+  "opts": [
+   "(sexo='M' OR nome LIKE 'J%') AND idade > 40",
+   "sexo='M' OR (nome LIKE 'J%' AND idade > 40)",
+   "sexo='M' AND nome LIKE 'J%' AND idade > 40",
+   "Dá erro de sintaxe"
+  ],
+  "ans": 1,
+  "why": "AND tem precedência sobre OR.",
+  "id": 4
+ },
+ {
+  "deck": "ddl",
+  "q": "Numa relação N:N entre ALUNO e DISCIPLINA, o mapeamento correto é:",
+  "opts": [
+   "Colocar a PK de DISCIPLINA como FK em ALUNO",
+   "Criar uma tabela nova com PK composta pelas duas chaves (cada uma FK)",
+   "Colocar uma coluna multivalorada em ALUNO",
+   "Fundir as duas tabelas em uma"
+  ],
+  "ans": 1,
+  "why": "N:N vira tabela própria, com PK composta e duas FKs.",
+  "id": 5
+ },
+ {
+  "deck": "ddl",
+  "q": "Com `ON DELETE CASCADE`, apagar o cliente...",
+  "opts": [
+   "é recusado se ele tiver pedidos",
+   "apaga também os pedidos dele",
+   "coloca NULL no cpf dos pedidos",
+   "não altera os pedidos"
+  ],
+  "ans": 1,
+  "why": "CASCADE propaga a exclusão para as linhas filhas.",
+  "id": 6
+ },
+ {
+  "deck": "ddl",
+  "q": "Qual é o comportamento padrão (`NO ACTION`) ao apagar um pai que tem filhos?",
+  "opts": [
+   "Apaga os filhos",
+   "Coloca NULL nos filhos",
+   "Recusa a exclusão com erro de chave estrangeira",
+   "Ignora a FK"
+  ],
+  "ans": 2,
+  "why": "NO ACTION recusa a exclusão do pai que ainda é referenciado.",
+  "id": 7
+ },
+ {
+  "deck": "ddl",
+  "q": "Qual comando acrescenta uma regra CHECK sem conferir as linhas antigas?",
+  "opts": [
+   "ADD CONSTRAINT ck CHECK (x>0) NOT VALID",
+   "ADD CONSTRAINT ck CHECK (x>0) NOCHECK",
+   "ADD CHECK (x>0) DEFERRED",
+   "ADD CONSTRAINT ck CHECK (x>0) IGNORE"
+  ],
+  "ans": 0,
+  "why": "No PostgreSQL é NOT VALID; depois VALIDATE CONSTRAINT confere as antigas.",
+  "id": 8
+ },
+ {
+  "deck": "ddl",
+  "q": "Qual declaração cria uma chave primária composta?",
+  "opts": [
+   "PRIMARY KEY (a), PRIMARY KEY (b)",
+   "PRIMARY KEY (a, b)",
+   "UNIQUE (a) PRIMARY (b)",
+   "KEY (a + b)"
+  ],
+  "ans": 1,
+  "why": "Uma única cláusula PRIMARY KEY com as colunas entre parênteses.",
+  "id": 9
+ },
+ {
+  "deck": "dml",
+  "q": "Ordem correta para inserir um produto de um fabricante novo (FK produto→fabricante):",
+  "opts": [
+   "produto, depois fabricante",
+   "fabricante, depois produto",
+   "tanto faz",
+   "em uma única linha de INSERT"
+  ],
+  "ans": 1,
+  "why": "O pai (fabricante) precisa existir antes do filho (produto).",
+  "id": 10
+ },
+ {
+  "deck": "dml",
+  "q": "`UPDATE produto SET preco_unitario = 0;` (sem WHERE) faz o quê?",
+  "opts": [
+   "Dá erro",
+   "Zera o preço de todos os produtos",
+   "Zera só o primeiro produto",
+   "Não faz nada"
+  ],
+  "ans": 1,
+  "why": "Sem WHERE, todas as linhas são atualizadas.",
+  "id": 11
+ },
+ {
+  "deck": "dml",
+  "q": "Qual comando insere o resultado de uma consulta em outra tabela?",
+  "opts": [
+   "INSERT INTO t SELECT ...",
+   "UPDATE t SET ... FROM SELECT",
+   "COPY t AS SELECT",
+   "INSERT t VALUES SELECT"
+  ],
+  "ans": 0,
+  "why": "INSERT INTO ... SELECT.",
+  "id": 12
+ },
+ {
+  "deck": "sel",
+  "q": "Quais fabricantes NÃO têm produto?",
+  "opts": [
+   "... INNER JOIN produto ... WHERE p.cgc IS NULL",
+   "... LEFT JOIN produto p ON ... WHERE p.cgc IS NULL",
+   "... RIGHT JOIN produto ... WHERE f.cgc = p.cgc",
+   "... FULL JOIN ... WHERE p.cgc = f.cgc"
+  ],
+  "ans": 1,
+  "why": "LEFT JOIN mantém todos os fabricantes; os sem par têm p.cgc NULL.",
+  "id": 13
+ },
+ {
+  "deck": "sel",
+  "q": "`FROM a, b` sem condição de junção devolve:",
+  "opts": [
+   "Nada",
+   "As linhas de a",
+   "O produto cartesiano (n × m linhas)",
+   "Só as linhas com chave igual"
+  ],
+  "ans": 2,
+  "why": "Sem condição, toda linha de a é combinada com toda linha de b.",
+  "id": 14
+ },
+ {
+  "deck": "sel",
+  "q": "Filtrar a tabela da direita no WHERE de um LEFT JOIN (ex.: `WHERE v.data > ...`):",
+  "opts": [
+   "Mantém as linhas sem par",
+   "Descarta as linhas com NULL, agindo como INNER JOIN",
+   "Gera erro",
+   "Transforma em FULL JOIN"
+  ],
+  "ans": 1,
+  "why": "Condições sobre o lado direito vão no ON para preservar as linhas sem par.",
+  "id": 15
+ },
+ {
+  "deck": "sel",
+  "q": "Para ligar `medicamento_receita_venda` a `receita_medica` (PK composta crm+numero), a condição é:",
+  "opts": [
+   "ON r.crm = m.crm",
+   "ON r.numero = m.numero_receita",
+   "ON r.crm = m.crm AND r.numero = m.numero_receita",
+   "ON r.crm = m.crm OR r.numero = m.numero_receita"
+  ],
+  "ans": 2,
+  "why": "Chave composta exige as duas colunas, ligadas por AND.",
+  "id": 16
+ },
+ {
+  "deck": "agg",
+  "q": "`COUNT(*)` versus `COUNT(coluna)`:",
+  "opts": [
+   "São idênticos",
+   "COUNT(coluna) ignora valores nulos",
+   "COUNT(*) ignora valores nulos",
+   "COUNT(coluna) conta valores repetidos uma vez só"
+  ],
+  "ans": 1,
+  "why": "COUNT(*) conta linhas; COUNT(coluna) só os não nulos.",
+  "id": 17
+ },
+ {
+  "deck": "agg",
+  "q": "Qual consulta é válida?",
+  "opts": [
+   "SELECT cod_depto, nome, AVG(idade) FROM emp GROUP BY cod_depto",
+   "SELECT cod_depto, AVG(idade) FROM emp GROUP BY cod_depto",
+   "SELECT cod_depto, AVG(idade) FROM emp WHERE AVG(idade) > 30 GROUP BY cod_depto",
+   "SELECT AVG(idade) GROUP BY cod_depto FROM emp"
+  ],
+  "ans": 1,
+  "why": "Colunas não agregadas têm de estar no GROUP BY (a 1ª falha) e agregação não vai no WHERE (a 3ª falha).",
+  "id": 18
+ },
+ {
+  "deck": "agg",
+  "q": "Para filtrar departamentos com média de idade acima de 30, use:",
+  "opts": [
+   "WHERE AVG(idade) > 30",
+   "HAVING AVG(idade) > 30",
+   "GROUP BY AVG(idade) > 30",
+   "ORDER BY AVG(idade) > 30"
+  ],
+  "ans": 1,
+  "why": "HAVING filtra grupos já calculados.",
+  "id": 19
+ },
+ {
+  "deck": "agg",
+  "q": "Por que `NOT IN (subconsulta)` pode retornar vazio inesperadamente?",
+  "opts": [
+   "Porque NOT IN é mais lento",
+   "Porque, se a subconsulta tiver NULL, o resultado vira desconhecido para todas as linhas",
+   "Porque NOT IN só aceita números",
+   "Porque exige ORDER BY"
+  ],
+  "ans": 1,
+  "why": "Com NULL na lista, `x NOT IN (..., NULL)` nunca é verdadeiro. Use NOT EXISTS.",
+  "id": 20
+ },
+ {
+  "deck": "agg",
+  "q": "\"Produtos nunca vendidos\" é melhor escrito com:",
+  "opts": [
+   "EXISTS",
+   "NOT EXISTS (subconsulta correlacionada)",
+   "UNION",
+   "HAVING COUNT(*) = 1"
+  ],
+  "ans": 1,
+  "why": "NOT EXISTS correlacionado com a tabela de vendas.",
+  "id": 21
+ },
+ {
+  "deck": "agg",
+  "q": "A divisão relacional (\"clientes que compraram TODOS os produtos\") pode ser escrita com:",
+  "opts": [
+   "Um JOIN simples",
+   "NOT EXISTS duplo",
+   "DISTINCT",
+   "ORDER BY"
+  ],
+  "ans": 1,
+  "why": "Não existe produto para o qual não exista compra do cliente.",
+  "id": 22
+ },
+ {
+  "deck": "prog",
+  "q": "Numa função PL/pgSQL, como guardar o resultado de um SELECT em variável?",
+  "opts": [
+   "SELECT col FROM t INTO v",
+   "SELECT INTO v col FROM t  (ou  SELECT col INTO v FROM t)",
+   "SET v = SELECT col FROM t",
+   "v := FROM t"
+  ],
+  "ans": 1,
+  "why": "O INTO guarda o resultado na variável declarada em DECLARE.",
+  "id": 23
+ },
+ {
+  "deck": "prog",
+  "q": "Qual nível de RAISE interrompe a execução?",
+  "opts": [
+   "NOTICE",
+   "WARNING",
+   "INFO",
+   "EXCEPTION"
+  ],
+  "ans": 3,
+  "why": "Só EXCEPTION aborta e desfaz a transação.",
+  "id": 24
+ },
+ {
+  "deck": "prog",
+  "q": "A função chamada por uma trigger deve...",
+  "opts": [
+   "receber NEW e OLD como parâmetros",
+   "não ter parâmetros e retornar trigger",
+   "retornar void",
+   "ser escrita em SQL puro"
+  ],
+  "ans": 1,
+  "why": "Dados da linha vêm de NEW/OLD (variáveis especiais), não de parâmetros.",
+  "id": 25
+ },
+ {
+  "deck": "prog",
+  "q": "Em qual situação NEW não existe?",
+  "opts": [
+   "INSERT",
+   "UPDATE",
+   "DELETE",
+   "Nenhuma"
+  ],
+  "ans": 2,
+  "why": "DELETE só tem OLD; INSERT só tem NEW; UPDATE tem os dois.",
+  "id": 26
+ },
+ {
+  "deck": "prog",
+  "q": "Uma trigger BEFORE INSERT que retorna NULL...",
+  "opts": [
+   "insere a linha mesmo assim",
+   "cancela o INSERT daquela linha",
+   "gera erro",
+   "insere duas vezes"
+  ],
+  "ans": 1,
+  "why": "RETURN NULL em BEFORE FOR EACH ROW cancela a operação.",
+  "id": 27
+ },
+ {
+  "deck": "prog",
+  "q": "Para atualizar OUTRA tabela após a inserção (sem alterar a linha inserida), o mais adequado é:",
+  "opts": [
+   "BEFORE INSERT",
+   "AFTER INSERT",
+   "INSTEAD OF",
+   "Não é possível"
+  ],
+  "ans": 1,
+  "why": "AFTER: o dado já está gravado e a ação afeta outra tabela.",
+  "id": 28
+ },
+ {
+  "deck": "prog",
+  "q": "Por que `apagacaro` (apaga o filho em autoCaros) foi criada como BEFORE DELETE?",
+  "opts": [
+   "Porque AFTER não existe para DELETE",
+   "Porque a FK impediria apagar o pai antes de remover o filho",
+   "Porque BEFORE é mais rápido",
+   "Porque precisa de NEW"
+  ],
+  "ans": 1,
+  "why": "Com AFTER, o DELETE do pai falha antes por causa da FK.",
+  "id": 29
+ },
+ {
+  "deck": "conc",
+  "q": "Uma view aceita INSERT quando...",
+  "opts": [
+   "tem GROUP BY",
+   "faz JOIN de várias tabelas",
+   "vem de uma só tabela, sem agregação/DISTINCT/GROUP BY",
+   "é materializada"
+  ],
+  "ans": 2,
+  "why": "Views atualizáveis são simples, de uma tabela.",
+  "id": 30
+ },
+ {
+  "deck": "conc",
+  "q": "`WITH CHECK OPTION` serve para...",
+  "opts": [
+   "acelerar a view",
+   "rejeitar linhas que a view não enxergaria depois",
+   "criptografar a view",
+   "atualizar a view automaticamente"
+  ],
+  "ans": 1,
+  "why": "Garante que os dados escritos pela view continuem visíveis nela.",
+  "id": 31
+ },
+ {
+  "deck": "conc",
+  "q": "Qual propriedade ACID o log WAL ajuda a garantir?",
+  "opts": [
+   "Somente isolamento",
+   "Atomicidade e durabilidade",
+   "Somente consistência",
+   "Nenhuma"
+  ],
+  "ans": 1,
+  "why": "UNDO desfaz transações incompletas; REDO refaz as confirmadas.",
+  "id": 32
+ },
+ {
+  "deck": "conc",
+  "q": "Saldo 1000. Depósito de 200 e saque de 100 simultâneos terminam com saldo 900. Anomalia?",
+  "opts": [
+   "Leitura suja",
+   "Atualização perdida",
+   "Leitura fantasma",
+   "Leitura não repetível"
+  ],
+  "ans": 1,
+  "why": "As duas leram 1000 e a última gravação sobrescreveu a outra.",
+  "id": 33
+ },
+ {
+  "deck": "conc",
+  "q": "T1 faz o mesmo SELECT COUNT(*) duas vezes e obtém 5 e depois 6, sem alterar nada. Anomalia?",
+  "opts": [
+   "Leitura suja",
+   "Leitura não repetível",
+   "Leitura fantasma",
+   "Atualização perdida"
+  ],
+  "ans": 2,
+  "why": "Apareceu uma linha nova inserida e confirmada por outra transação.",
+  "id": 34
+ },
+ {
+  "deck": "conc",
+  "q": "T1 lê o saldo 1000 e, depois, 500 (a outra transação fez COMMIT entre as leituras). Anomalia?",
+  "opts": [
+   "Leitura não repetível",
+   "Leitura fantasma",
+   "Leitura suja",
+   "Deadlock"
+  ],
+  "ans": 0,
+  "why": "O valor da mesma linha mudou entre duas leituras.",
+  "id": 35
+ },
+ {
+  "deck": "conc",
+  "q": "Com bloqueios S e X, qual pedido é compatível?",
+  "opts": [
+   "S com X",
+   "X com S",
+   "S com S",
+   "X com X"
+  ],
+  "ans": 2,
+  "why": "Só leitura com leitura convive.",
+  "id": 36
+ },
+ {
+  "deck": "conc",
+  "q": "`SELECT ... FOR UPDATE` serve para...",
+  "opts": [
+   "listar todas as linhas",
+   "pegar bloqueio exclusivo nas linhas lidas",
+   "criar um índice",
+   "atualizar as linhas"
+  ],
+  "ans": 1,
+  "why": "Evita que outra transação altere as linhas até o fim da sua.",
+  "id": 37
+ },
+ {
+  "deck": "conc",
+  "q": "`GRANT SELECT ON t TO ana WITH GRANT OPTION` permite que Ana...",
+  "opts": [
+   "apague t",
+   "conceda SELECT em t a outros usuários",
+   "crie tabelas",
+   "dê qualquer privilégio"
+  ],
+  "ans": 1,
+  "why": "Ana pode repassar o mesmo privilégio.",
+  "id": 38
+ },
+ {
+  "deck": "conc",
+  "q": "Para que serve o salt em senhas?",
+  "opts": [
+   "Comprimir a senha",
+   "Tornar o hash único, dificultando tabelas de hashes prontas",
+   "Substituir o hash",
+   "Criptografar com chave pública"
+  ],
+  "ans": 1,
+  "why": "Cada senha ganha um texto aleatório antes do hash.",
+  "id": 39
+ },
+ {
+  "deck": "conc",
+  "q": "Qual desvantagem de criar muitos índices?",
+  "opts": [
+   "Consultas ficam mais lentas",
+   "INSERT/UPDATE/DELETE ficam mais lentos e ocupam espaço",
+   "Impedem chaves primárias",
+   "Desativam triggers"
+  ],
+  "ans": 1,
+  "why": "Cada alteração precisa atualizar todos os índices.",
+  "id": 40
+ },
+ {
+  "deck": "oo",
+  "q": "Qual característica distingue o BD orientado a objetos do relacional?",
+  "opts": [
+   "Usa SQL",
+   "Objetos com identidade (OID), métodos e herança",
+   "Só guarda números",
+   "Não tem consultas"
+  ],
+  "ans": 1,
+  "why": "BDOO guarda objetos com OID, encapsulamento e herança.",
+  "id": 41
+ },
+ {
+  "deck": "oo",
+  "q": "No PostgreSQL, a herança de tabelas é feita com:",
+  "opts": [
+   "EXTENDS",
+   "INHERITS",
+   "DERIVES",
+   "SUBCLASS OF"
+  ],
+  "ans": 1,
+  "why": "CREATE TABLE aluno (...) INHERITS (pessoa);",
+  "id": 42
+ }
+]
